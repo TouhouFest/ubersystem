@@ -6,6 +6,7 @@ import cherrypy
 
 from uber.amazon_ses import email_sender
 from uber.config import c
+from uber.decorators import all_renderable
 
 log = logging.getLogger(__name__)
 
@@ -70,10 +71,8 @@ def _json_response(status: int, payload: dict[str, Any]) -> bytes:
     return json.dumps(payload).encode('utf-8')
 
 
-def _respond_success(origin: str, is_json: bool) -> bytes:
-    if is_json:
-        return _json_response(200, {'ok': True})
-    raise cherrypy.HTTPRedirect(f'{origin}/about/contact/#contact-submitted', 303)
+def _respond_success(origin: str) -> bytes:
+    return _json_response(200, {'ok': True})
 
 
 def _respond_error(origin: str, status: int, message: str) -> bytes:
@@ -93,9 +92,9 @@ def _validate_email(email: str) -> str | None:
     return None
 
 
-def _extract_payload(params: dict[str, Any]) -> dict[str, str]:
+def _extract_payload() -> dict[str, str]:
     content_type = cherrypy.request.headers.get('Content-Type', '')
-    raw_data: dict[str, Any] = dict()
+    raw_data: dict[str, Any] = {}
     if 'application/json' in content_type and cherrypy.request.body is not None:
         raw_bytes = cherrypy.request.body.read()
         if raw_bytes:
@@ -110,42 +109,43 @@ def _extract_payload(params: dict[str, Any]) -> dict[str, str]:
 
 @all_renderable(public=True)
 class Root:
-    def contact(self: Any, **params: Any) -> bytes:
+    def contact(self: Any) -> bytes:
         origin = _resolve_origin()
         _set_cors_headers(origin)
         method = cherrypy.request.method.upper()
 
-        if method == 'OPTIONS':
-            cherrypy.response.status = 204
-            return b''
-
-        is_json = _wants_json()
-        if method != 'POST':
-            return _respond_error(origin, is_json, 405, 'Method Not Allowed')
+        match method:
+            case 'OPTIONS':
+                cherrypy.response.status = 204
+                return b''
+            case 'POST':
+                pass
+            case _:
+                return _respond_error(origin, 405, 'Method Not Allowed')
 
         try:
-            data = _extract_payload(params)
+            data = _extract_payload()
         except (json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError):
-            return _respond_error(origin, is_json, 400, 'Invalid form payload.')
+            return _respond_error(origin, 400, 'Invalid form payload.')
 
         if data.get('_gotcha', '').strip():
-            return _respond_success(origin, is_json)
+            return _respond_success(origin)
 
         email = data.get('email', '').strip()
         if email_err := _validate_email(email):
-            return _respond_error(origin, is_json, 400, email_err)
+            return _respond_error(origin, 400, email_err)
 
         name = _sanitize_single_line(data.get('name', ''), 200)
         if not name:
-            return _respond_error(origin, is_json, 400, 'Name is required.')
+            return _respond_error(origin, 400, 'Name is required.')
 
         raw_category = _sanitize_single_line(data.get('category', ''), 100)
         if not raw_category:
-            return _respond_error(origin, is_json, 400, 'Please select a reason for contacting us.')
+            return _respond_error(origin, 400, 'Please select a reason for contacting us.')
 
         message_body = data.get('message', '').strip()
         if len(message_body) > 10_000:
-            return _respond_error(origin, is_json, 400, 'Message exceeds maximum length.')
+            return _respond_error(origin, 400, 'Message exceeds maximum length.')
 
         category_label = CATEGORY_LABELS.get(raw_category, raw_category)
         title = _sanitize_single_line(data.get('subject', ''), 200)
@@ -194,9 +194,8 @@ class Root:
                 log.error('Failed to send contact form email via SES: %s', err)
                 return _respond_error(
                     origin,
-                    is_json,
                     502,
                     'Failed to send email. Please try again later.',
                 )
 
-        return _respond_success(origin, is_json)
+        return _respond_success(origin)

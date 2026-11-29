@@ -1,7 +1,7 @@
 import os
 
 from uber.jinja import template_overrides
-from uber.utils import static_overrides
+from uber.utils import mount_site_sections, static_overrides
 
 
 def on_load() -> None:
