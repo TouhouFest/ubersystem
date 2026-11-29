@@ -1,7 +1,7 @@
 import os
 
 from uber.jinja import template_overrides
-from uber.utils import static_overrides
+from uber.utils import mount_site_sections, static_overrides
 
 
 def on_load() -> None:
@@ -13,3 +13,5 @@ def on_load() -> None:
     template_dir = os.path.join(plugin_dir, 'templates')
     if os.path.isdir(template_dir):
         template_overrides(template_dir)
+
+    mount_site_sections(plugin_dir)
