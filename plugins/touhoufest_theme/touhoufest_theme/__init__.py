@@ -1,8 +1,6 @@
 import os
 
-from touhoufest_theme.contact import contact
 from uber.jinja import template_overrides
-from uber.server import Root
 from uber.utils import static_overrides
 
 
@@ -16,5 +14,4 @@ def on_load() -> None:
     if os.path.isdir(template_dir):
         template_overrides(template_dir)
 
-    Root.contact = contact
-
+    mount_site_sections(plugin_dir)
