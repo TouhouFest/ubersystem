@@ -7,28 +7,29 @@ https://github.com/django/django/blob/4696078832f486ba63f0783a0795294b3d80d862/L
 
 import binascii
 import bleach
+import cherrypy
 import html
 import inspect
+import jinja2
 import json
 import math
 import os
+import phonenumbers
 import re
 import sys
-from datetime import datetime, timedelta
-from urllib.parse import quote_plus
 
-import cherrypy
-import jinja2
-import phonenumbers
+from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup, escape
 from phonenumbers import PhoneNumberFormat
 from pockets import fieldify, unfieldify, listify, readable_join
-from uber.serializer import serializer
+from urllib.parse import quote_plus
 
 from uber.config import c
 from uber.decorators import render
 from uber.jinja import JinjaEnv
+from uber.l10n import L10n
+from uber.serializer import serializer
 from uber.utils import ensure_csrf_token_exists, hour_day_format, localized_now, normalize_newlines
 
 # This used to be available as markupsafe.text_type, but that was removed in version 1.1.0
@@ -859,3 +860,8 @@ def javascript_bool(val):
         return 'true'
     else:
         return 'false'
+
+
+@JinjaEnv.jinja_export
+def l10n(key: str) -> str:
+    return L10n.translation('en_US').format_value(key)

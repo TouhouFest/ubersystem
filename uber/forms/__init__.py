@@ -1,19 +1,24 @@
+import cherrypy
 import inspect
 import json
 import re
 import six
-import cherrypy
+import wtforms.widgets.core as wtforms_widgets
 
 from collections import defaultdict, OrderedDict
-from wtforms import Form, StringField, SelectField, SelectMultipleField, IntegerField, BooleanField, DateField, validators, Label
-import wtforms.widgets.core as wtforms_widgets
-from wtforms.validators import ValidationError, StopValidation
-from wtforms.utils import unset_value
 from pockets.autolog import log
-from functools import wraps
+from wtforms import (
+    BooleanField, DateField, Form, IntegerField, Label, SelectField,
+    SelectMultipleField, StringField, validators
+)
+from wtforms.utils import unset_value
+from wtforms.validators import StopValidation, ValidationError
 
-from uber.config import c
-from uber.forms.widgets import DateMaskInput, IntSelect, MultiCheckbox, SwitchInput, Ranking, UniqueList, SelectButtonGroup
+from uber.forms.widgets import (
+    DateMaskInput, IntSelect, MultiCheckbox, Ranking, SelectButtonGroup,
+    SwitchInput, UniqueList
+)
+from uber.l10n import L10n
 from uber.model_checks import invalid_phone_number
 
 
@@ -524,6 +529,9 @@ class MagForm(Form):
                 formdata = DictWrapper(formdata)
 
             return super().wrap_formdata(form, formdata)
+
+        def get_translations(self, _):
+            return L10n.gettext('en_US')
 
 
 class AddressForm(MagForm):

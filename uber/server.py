@@ -19,6 +19,7 @@ from pockets.autolog import log
 from uber.config import c, Config
 from uber.decorators import all_renderable, render
 from uber.errors import HTTPRedirect
+from uber.l10n import L10n
 from uber.utils import mount_site_sections, static_overrides
 from uber.redis_session import RedisSession
 
@@ -201,6 +202,7 @@ class Root:
     static_views = StaticViews()
 
 
+L10n.load_l10ns(c.MODULE_ROOT)
 mount_site_sections(c.MODULE_ROOT)
 
 
