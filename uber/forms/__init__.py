@@ -26,7 +26,7 @@ def bool_from_text(value):
     if isinstance(value, six.string_types):
         return value.strip().lower() not in ('f', 'false', 'n', 'no', '0')
     return bool(value)
-                        
+
 
 def valid_cellphone(form, field):
     if field.data and invalid_phone_number(field.data):
@@ -150,13 +150,13 @@ class CustomValidation:
             self.validations[field_name][func.__name__] = func
             return func
         return wrapper
-    
+
     def __call__(self, field_name):
         def wrapper(func):
             self.validations[field_name][func.__name__] = func
             return func
         return wrapper
-    
+
     def build_flags_dict(self):
         for field_name, validators in self.get_validation_dict().items():
             for v in validators:
@@ -188,7 +188,7 @@ class CustomValidation:
 
                 if result and not field.data:
                     raise StopValidation(message)
-                
+
         return validation_func
 
     def set_required_validations(self):
@@ -250,7 +250,7 @@ class MagForm(Form):
     @classmethod
     def set_overrides_and_validations(cls):
         form_list = set([form for module, form in MagForm.all_forms()])
-        
+
         def build_parents(form):
             # I am not good at generators
             real_list = []
@@ -510,12 +510,12 @@ class MagForm(Form):
 
             if hasattr(form, field_name + '_label'):
                 field_label = get_override_attr(form, field_name, '_label')
-                
+
                 bound_field.label = Label(bound_field.id, field_label)
 
             if hasattr(form, field_name + '_desc'):
                 bound_field.description = get_override_attr(form, field_name, '_desc')
-            
+
             if field_name in form.field_validation.field_flags:
                 for flag_name, val in form.field_validation.field_flags[field_name].items():
                     setattr(bound_field.flags, flag_name, True)
@@ -577,7 +577,7 @@ class BlankOrIntegerField(IntegerField):
         except ValueError as exc:
             self.data = None
             raise ValueError(self.gettext("Not a valid integer value.")) from exc
-        
+
 
 class SelectBooleanField(SelectField):
     """

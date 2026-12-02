@@ -244,7 +244,7 @@ def format_phone(val, country='US'):
 def format_image_size(val):
     if not val or len(val) != 2:
         return
-    
+
     return f"{val[0]}x{val[1]}px"
 
 
