@@ -1,0 +1,14 @@
+[tool.ruff]
+# These are flake8 rules that upstream uses but aren't enabled in Ruff by default, causing spurious errors.
+extend-select = ['E402', 'F403']
+
+exclude = [
+  # The alembic/ directory contains machine-generated migration scripts. This shouldn't be linted.
+  'alembic'
+]
+
+ignore = [
+  # The sorting suggestions provided by Ruff just make the import block messier.
+  # This can be re-enabled if the import sorting ever improves
+  'I001'
+]
