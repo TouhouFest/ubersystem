@@ -1,26 +1,24 @@
-import json
+import ctypes
+import ctypes.util
+import importlib
 import mimetypes
 import os
 import sys
-import ctypes
-import ctypes.util
-import traceback
 import threading
-import importlib
-from pprint import pformat
 
 import cherrypy
 import sentry_sdk
 import jinja2
-from cherrypy import HTTPError
-from pockets import is_listy
-from pockets.autolog import log
 
-from uber.config import c, Config
+from pockets.autolog import log
+from pprint import pformat
+
+from uber.config import c
 from uber.decorators import all_renderable, render
 from uber.errors import HTTPRedirect
-from uber.utils import mount_site_sections, static_overrides
+from uber.l10n import L10n
 from uber.redis_session import RedisSession
+from uber.utils import mount_site_sections, static_overrides
 
 cherrypy.lib.sessions.RedisSession = RedisSession
 
@@ -201,6 +199,7 @@ class Root:
     static_views = StaticViews()
 
 
+L10n.load_l10ns(c.MODULE_ROOT)
 mount_site_sections(c.MODULE_ROOT)
 
 
