@@ -531,7 +531,7 @@ class MagForm(Form):
             return super().wrap_formdata(form, formdata)
 
         def get_translations(self, _):
-            return L10n.gettext('en_US')
+            return L10n.gettext('en-US')
 
 
 class AddressForm(MagForm):

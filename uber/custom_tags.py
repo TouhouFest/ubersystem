@@ -864,4 +864,4 @@ def javascript_bool(val):
 
 @JinjaEnv.jinja_export
 def l10n(key: str) -> str:
-    return L10n.translation('en_US').format_value(key)
+    return L10n.translation('en-US').format_value(key)
