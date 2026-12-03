@@ -34,5 +34,5 @@ Since no label is provided, WTForms will look for a translation with the `msgid`
 
 ## Writing Translations
 Localizations are stored under the `l10n/` directory.
-This directory consists of subdirectories matching the name of the locale (such as `en_US`) and a `main.ftl` file in each subdirectory.
+This directory consists of subdirectories matching the name of the locale (such as `en-US`) and a `main.ftl` file in each subdirectory.
 These files can be edited according to the Project Fluent specification to map tokens to translations.
