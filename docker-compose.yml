@@ -28,22 +28,46 @@ name: ${PLUGIN_NAME:-uber}
 services:
   web:
     <<: *uber
+    depends_on:
+      db:
+        condition: service_healthy
+      dev:
+        condition: service_healthy
     ports:
       - 80:80
+    pre_start:
+      - command: ["sh", "-o", "pipefail", "-c", "python load_models.py | pgschema apply --file /dev/stdin --auto-approve"]
+        environment:
+          - PGDATABASE=uber_db
+          - PGHOST=db
+          - PGPASSWORD=uber_db
+          - PGUSER=uber_db
+          - PGSCHEMA_PLAN_DB=postgres
+          - PGSCHEMA_PLAN_HOST=dev
+          - PGSCHEMA_PLAN_PASSWORD=postgres
+          - PGSCHEMA_PLAN_USER=postgres
   celery-beat:
     <<: *uber
     command: ['celery-beat']
+    depends_on:
+      - web
   celery-worker:
     <<: *uber
     command: ['celery-worker']
+    depends_on:
+      - web
   db:
-    image: postgres
-    ports:
-      - 25432:5432
+    image: postgres:18-alpine
     environment:
       - POSTGRES_PASSWORD=uber_db
       - POSTGRES_USER=uber_db
       - POSTGRES_DB=uber_db
+  dev:
+    image: postgres:18-alpine
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5432"]
   redis:
     image: redis
   rabbitmq:

@@ -49,3 +49,7 @@ FROM build AS release
 ADD . /app
 ENTRYPOINT ["/usr/local/bin/uber-wrapper.sh"]
 CMD ["uber"]
+
+FROM release AS dev
+RUN curl -L https://github.com/pgplex/pgschema/releases/download/v1.15.0/pgschema-1.15.0-linux-amd64 -o /usr/local/bin/pgschema
+RUN chmod +x /usr/local/bin/pgschema
