@@ -1,7 +1,6 @@
 from fluent.runtime import FluentLocalization, FluentResourceLoader
 from itertools import chain
 from os import listdir
-from pathlib import PurePath
 from typing import ClassVar
 
 from uber.config import c
@@ -32,17 +31,13 @@ class L10n:
         cls.__loader = FluentResourceLoader([
             f'{dir}/{{locale}}' for dir in cls.__plugin_dirs
         ])
-        plugin_locales = [
-            filter(lambda file: not PurePath(file).suffix, listdir(dir))
-            for dir in cls.__plugin_dirs
-        ]
         cls.__translations = {
             locale: FluentLocalization(
                 [locale] +
                 ([c.DEFAULT_LOCALE] if locale != c.DEFAULT_LOCALE else []),
                 ['main.ftl'], cls.__loader
             )
-            for locale in set(chain(*plugin_locales))
+            for locale in set(chain(*map(listdir, cls.__plugin_dirs)))
         }
         cls.__gettext = {
             key: FluentGettext(value)
