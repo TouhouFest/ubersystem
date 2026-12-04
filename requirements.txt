@@ -1,4 +1,3 @@
-alembic==1.16.4
 authorizenet @ git+https://github.com/magfest/sdk-python.git@d8f30cff62234005d634864887604093f221b4a5
 aztec-code-generator==0.11
 bcrypt==4.3.0
