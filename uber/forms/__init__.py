@@ -14,6 +14,7 @@ from wtforms import (
 from wtforms.utils import unset_value
 from wtforms.validators import StopValidation, ValidationError
 
+from uber.config import c
 from uber.forms.widgets import (
     DateMaskInput, IntSelect, MultiCheckbox, Ranking, SelectButtonGroup,
     SwitchInput, UniqueList
@@ -531,7 +532,7 @@ class MagForm(Form):
             return super().wrap_formdata(form, formdata)
 
         def get_translations(self, _):
-            return L10n.gettext('en-US')
+            return L10n.gettext(c.DEFAULT_LOCALE)
 
 
 class AddressForm(MagForm):
