@@ -1,6 +1,7 @@
-import os
 import json
 import re
+
+from sys import stderr
 
 from uber.config import c
 
@@ -9,7 +10,7 @@ strings = secrets.get("strings", {})
 templates = secrets.get("templates", {})
 
 if not strings:
-    print("WARN: Starting without spin_rest_utils configured")
+    print("WARN: Starting without spin_rest_utils configured", file=stderr)
 
 def base_request(terminal_id, auth_key):
     return {
