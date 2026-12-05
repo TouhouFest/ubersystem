@@ -18,11 +18,11 @@ class Root:
             'message': message,
             'applications': session.query(ArtistMarketplaceApplication).all()
         }
-    
+
     def set_status(self, session, status=None, **params):
         if not status:
             raise HTTPRedirect('index?message={}', "Please select a status to set applications to.")
-        
+
         ids = params.get('selected')
         if isinstance(ids, str):
             ids = str(ids).split(",")
@@ -91,7 +91,7 @@ class Root:
             'all_attendees': sorted(attendees, key=lambda tup: tup[1]),
             'new_app': new_app,
         }
-    
+
     @ajax
     def validate_marketplace_app(self, session, form_list=[], **params):
         if params.get('id') in [None, '', 'None']:
@@ -154,9 +154,9 @@ class Root:
             'Accessibility Requests',
             'Admin Notes'
             ]
-        
+
         rows = []
-        
+
         for app in session.query(ArtistMarketplaceApplication).all():
             rows.append([
                 app.id,

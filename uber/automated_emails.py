@@ -697,7 +697,7 @@ if c.VOLUNTEER_CHECKLIST_OPEN:
         when=after(c.VOLUNTEER_CHECKLIST_OPEN),
         allow_at_the_con=True,
         ident='volunteer_checklist_completion_request')
-    
+
     StopsEmailFixture(
         'Still want to volunteer at {EVENT_NAME} ({EVENT_DATE})?',
         'shifts/volunteer_check.txt',
@@ -918,7 +918,7 @@ if c.HOTEL_LOTTERY_STAFF_START or c.HOTEL_LOTTERY_FORM_START:
             days_before(7, a.guarantee_deadline)() and not a.parent_application,
         ident='hotel_lottery_guarantee_reminder'
     )
-    
+
     HotelLotteryEmailFixture(
         f'{c.EVENT_NAME_AND_YEAR} Hotel Lottery Award Cancelled',
         'hotel/cancel_notification.html',
@@ -1080,7 +1080,7 @@ if c.INDIE_RETRO_START:
         'indie_retro/judge_welcome.html',
         lambda judge: judge.single_showcase == c.INDIE_RETRO,
         ident='retro_judge_welcome')
-    
+
     RetroGuestEmailFixture(
         '{EVENT_NAME} Indie Retro Checklist',
         'indie_arcade/checklist_open.txt',
@@ -1116,7 +1116,7 @@ if c.INDIE_ARCADE_START:
         'indie_arcade/game_submitted.txt',
         lambda game: game.submitted and game.showcase_type == c.INDIE_ARCADE,
         ident='ia_game_submitted')
-    
+
     IAEmailFixture(
         IndieJudge,
         'Welcome as an Indie Arcade Judge!',
@@ -1151,7 +1151,7 @@ if c.INDIE_ARCADE_START:
         'indie_arcade/game_waitlisted.txt',
         lambda game: game.status == c.WAITLISTED and game.showcase_type == c.INDIE_ARCADE,
         ident='ia_game_waitlisted')
-    
+
     IAGuestEmailFixture(
         '{EVENT_NAME} Indie Arcade Checklist',
         'indie_arcade/checklist_open.txt',

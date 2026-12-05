@@ -72,7 +72,7 @@ class ArtistMarketplaceApplication(MagModel):
     @property
     def email(self):
         return self.email_address or self.attendee.email
-    
+
     @property
     def default_cost(self):
         return self.overridden_price or c.ARTIST_MARKETPLACE_FEE
@@ -104,7 +104,7 @@ class ArtistMarketplaceApplication(MagModel):
             return sum([item.amount for item in self.receipt_items if item.closed and (
                 not item.receipt_txn or not item.receipt_txn.refunded)])
         return 0
-    
+
     @property
     def incomplete_reason(self):
         if self.attendee.badge_status == c.UNAPPROVED_DEALER_STATUS:

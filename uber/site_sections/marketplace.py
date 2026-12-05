@@ -115,7 +115,7 @@ class Root:
             'homepage_account': session.current_attendee_account(),
             'locked_fields': form.get_non_admin_locked_fields(app)
         }
-    
+
     @ajax
     @requires_account(ArtistMarketplaceApplication)
     def validate_marketplace_app(self, session, form_list=[], **params):
@@ -221,7 +221,7 @@ class Root:
             session.add(receipt_item)
             session.commit()
             session.refresh(receipt)
-        
+
         charge = TransactionRequest(receipt, app.email_address,
                                     "Artist Marketplace Application Payment", amount=app.amount_unpaid * 100)
         incomplete_txn = receipt.get_last_incomplete_txn()
@@ -248,7 +248,7 @@ class Root:
 
             if message:
                 return {'error': message}
-            
+
             stripe_intent = charge.intent
 
         if stripe_intent == charge.intent:
