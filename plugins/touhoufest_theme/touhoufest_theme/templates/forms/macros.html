@@ -20,10 +20,10 @@
 #}
 
 {% set label_text = label_text or field.label.text %}
-{% set widget = field.widget|string %}
+{% set widget = field.widget.__class__.__name__ %}
 
-{% if field.form.read_only and ('readonly' not in kwargs or kwargs['readonly'] == True) and 'Hidden' not in widget %}
-  {% if show_label and not field_only and 'CheckboxInput' not in widget and 'SwitchInput' not in widget %}
+{% if field.form.read_only and ('readonly' not in kwargs or kwargs['readonly'] == True) and widget != 'HiddenInput' %}
+  {% if show_label and not field_only and widget not in ['CheckboxInput', 'SwitchInput'] %}
   <div class="form-text">{{ label_text }}</div>
   {% endif %}
 
@@ -31,7 +31,7 @@
   {% set null_text = null_text or "N/A" %}
 
   {% set field_display %}
-    {% if 'Ranking' in widget %}
+    {% if widget == 'Ranking' %}
     <ul class="list-group col-sm-6 mb-3">
       {% for choice in field.data %}
       {% set choice_item = dict(choices)[choice] %}
@@ -43,7 +43,7 @@
       {% endfor %}
     </ul>
     {% elif choices %}
-      {% if 'MultiCheckbox' in widget %}
+      {% if widget == 'MultiCheckbox' %}
         {% if not field.data %}
           {{ null_text }}
         {% else %}
@@ -56,7 +56,7 @@
       {%- else %}
         {{ dict(choices)[field.data] }}
       {%- endif %}
-    {%- elif 'Checkbox' in widget or 'SwitchInput' in widget %}
+    {%- elif 'Checkbox' in widget or widget == 'SwitchInput' %}
       {% if field.data %}
       &#10003; {{ label_text }}
       {%- endif %}
@@ -102,15 +102,15 @@
 {% endif %}
 {% endset %}
 
-{% if show_label and not field_only and 'Checkbox' not in widget and 'SwitchInput' not in widget and 'Hidden' not in widget %}
+{% if show_label and not field_only and 'Checkbox' not in widget and widget not in ['HiddenInput', 'SwitchInput'] %}
   <div class="form-text">{{ label(field, label_text, label_required, **label_kwargs) }}</div>
 {% endif %}
-{% if 'Hidden' in widget %}
+{% if widget == 'HiddenInput' %}
   {{ field(**custom_kwargs) }}
   {{ text_below_field }}
   {% if caller %}{{ caller() }}{% endif %}
-{% elif 'CheckboxInput' in widget or 'SwitchInput' in widget %}
-  <div class="form-check{% if 'SwitchInput' in widget %} form-switch{% endif %}">
+{% elif widget in ['CheckboxInput', 'SwitchInput'] %}
+  <div class="form-check{% if widget == 'SwitchInput' %} form-switch{% endif %}">
     {% if is_readonly %}
     <input type="hidden" name="{{ field.id }}" value="{{ field.data }}" />
     {{ field(checked=custom_kwargs.pop('checked') if 'checked' in custom_kwargs else field.data, disabled=true, value=1, **custom_kwargs) }}
@@ -123,7 +123,7 @@
     </div>
     {% if caller %}{{ caller() }}{% endif %}
   </div>
-{% elif 'InputGroup' in widget %}
+{% elif widget == 'NumberInputGroup' %}
   <div class="input-group">
   {{ field(**custom_kwargs) }}
   </div>
@@ -141,7 +141,7 @@
   {{ text_below_field }}
 </fieldset>
 {% else %}
-  {% if 'FileInput' in widget %}
+  {% if widget == 'FileInput' %}
   {% if field.data %}<p>{{ field.data }}</p>{% endif %}
   {% if custom_kwargs['readonly'] %}{% do custom_kwargs.update({'disabled': ''}) %}{% endif %}
   {% endif %}
