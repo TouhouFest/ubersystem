@@ -19,7 +19,7 @@ from uber.forms.widgets import (
     DateMaskInput, IntSelect, MultiCheckbox, Ranking, SelectButtonGroup,
     SwitchInput, UniqueList
 )
-from uber.l10n import L10n
+from uber.l10n import L10n, Lazy
 from uber.model_checks import invalid_phone_number
 
 
@@ -194,7 +194,7 @@ class CustomValidation:
 
     def set_required_validations(self):
         for field_name, message_or_tuple in self.required_fields.items():
-            if not isinstance(message_or_tuple, str):
+            if not isinstance(message_or_tuple, (str, Lazy)):
                 try:
                     message, other_field, condition = message_or_tuple
                 except ValueError:
