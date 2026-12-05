@@ -5,7 +5,7 @@ from wtforms.validators import Optional
 from uber.config import c
 from uber.forms import (CustomValidation, MagForm, MultiCheckbox,
                         NumberInputGroup, Ranking, SelectBooleanField)
-from uber.l10n import FluentLazy
+from uber.l10n import FluentLazy, FormatLazy, MarkupLazy
 from uber.models import MagModel
 
 __all__ = [
@@ -57,12 +57,17 @@ class ArtistMarketplaceForm(MagForm):
     has_english_attestation = BooleanField()
     no_ai_attestation = BooleanField()
 
-    terms_accepted = BooleanField(FluentLazy(
+    terms_accepted = BooleanField(MarkupLazy(FluentLazy(
         'artist-marketplace-terms-accepted-label', {
-            'artist-marketplace-name': c.ARTIST_MARKETPLACE_NAME,
-            'fee': c.ARTIST_MARKETPLACE_FEE
+            'fee': c.ARTIST_MARKETPLACE_FEE,
+            'rules': FormatLazy(
+                '<a href="{}">{}</a>', c.ARTIST_MARKETPLACE_RULES_URL,
+                FluentLazy('artist-marketplace-rules', {
+                    'artist-marketplace-name': c.ARTIST_MARKETPLACE_NAME
+                })
+            )
         }
-    ), default=False)
+    )), default=False)
 
     copy_email = BooleanField(FluentLazy(
         'artist-marketplace-copy-email-label', {
