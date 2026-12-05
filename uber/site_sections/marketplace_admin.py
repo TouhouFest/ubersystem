@@ -52,9 +52,11 @@ class Root:
         attendees = [
             (id, '{} - {}{}'.format(name.title(), c.BADGES[badge_type], ' #{}'.format(badge_num) if badge_num else ''))
             for id, name, badge_type, badge_num in attendee_attrs]
-        
-        forms_list = ["AdminArtistMarketplaceForm"]
-        forms = load_forms(params, app, forms_list)
+
+        form, = load_forms(params, app, [
+            "AdminDoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED
+            else "AdminArtistMarketplaceForm"
+        ]).values()
 
         if cherrypy.request.method == 'POST':
             if new_app:
@@ -63,8 +65,9 @@ class Root:
                     app.email_address = attendee.email
             else:
                 attendee = app.attendee
-            for form in forms.values():
-                form.populate_obj(app)
+            if not form.allocated_shift.data:
+                form.allocated_shift.data = None
+            form.populate_obj(app)
 
             message = message or check(app)
             if not message:
@@ -82,7 +85,7 @@ class Root:
         return {
             'message': message,
             'app': app,
-            'forms': forms,
+            'form': form,
             'attendee': attendee,
             'attendee_id': app.attendee_id or params.get('attendee_id', ''),
             'all_attendees': sorted(attendees, key=lambda tup: tup[1]),
@@ -97,7 +100,10 @@ class Root:
             app = session.artist_marketplace_application(params.get('id'))
 
         if not form_list:
-            form_list = ["AdminArtistMarketplaceForm"]
+            form_list = [
+                "AdminDoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED
+                else "AdminArtistMarketplaceForm"
+            ]
         elif isinstance(form_list, str):
             form_list = [form_list]
         forms = load_forms(params, app, form_list)

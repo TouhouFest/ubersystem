@@ -45,12 +45,13 @@ class Root:
                     params[field] = group_data
 
         app = ArtistMarketplaceApplication(attendee_id=attendee.id)
-        forms_list = ["ArtistMarketplaceForm"]
-        forms = load_forms(params, app, forms_list)
+        form, = load_forms(params, app, [
+            "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+            "ArtistMarketplaceForm"
+        ]).values()
 
         if cherrypy.request.method == 'POST':
-            for form in forms.values():
-                form.populate_obj(app)
+            form.populate_obj(app)
             if c.AFTER_MARKETPLACE_WAITLIST:
                 app.status = c.WAITLISTED
             if params.get('copy_email'):
@@ -62,7 +63,7 @@ class Root:
         return {
             'message': message,
             'app': app,
-            'forms': forms,
+            'form': form,
             'attendee': attendee,
             'attendee_id': attendee_id,
             'homepage_account': session.current_attendee_account(),
@@ -78,16 +79,17 @@ class Root:
             }
         else:
             app = session.artist_marketplace_application(id)
-            forms_list = ["ArtistMarketplaceForm"]
-            forms = load_forms(params, app, forms_list)
+            form, = load_forms(params, app, [
+                "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+                "ArtistMarketplaceForm"
+            ]).values()
 
         if cherrypy.request.method == 'POST':
             old_app = {}
             old_app['name'] = app.name
             old_app['display_name'] = app.display_name
 
-            for form in forms.values():
-                form.populate_obj(app)
+            form.populate_obj(app)
             session.add(app)
             session.commit()
             session.refresh(app)
@@ -106,8 +108,9 @@ class Root:
         return {
             'message': message,
             'app': app,
-            'forms': forms,
+            'form': form,
             'homepage_account': session.current_attendee_account(),
+            'locked_fields': form.get_non_admin_locked_fields(app)
         }
     
     @ajax
@@ -119,7 +122,10 @@ class Root:
             app = session.artist_marketplace_application(params.get('id'))
 
         if not form_list:
-            form_list = ["ArtistMarketplaceForm"]
+            form_list = [
+                "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+                "ArtistMarketplaceForm"
+             ]
         elif isinstance(form_list, str):
             form_list = [form_list]
         forms = load_forms(params, app, form_list)

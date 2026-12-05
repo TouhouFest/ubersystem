@@ -2245,3 +2245,17 @@ if c.SAML_SP_SETTINGS["privateKey"]:
         c.SAML_SETTINGS["debug"] = True
     else:
         c.SAML_SETTINGS["strict"] = True
+
+# Doujin tables extension
+opts = []
+dictionary = {}
+for name, item in _config.get('artist_marketplace_shifts', {}).items():
+    if isinstance(item, dict):
+        item.__hash__ = lambda x: hash(x.name + x.description)
+        base_key = f"ARTIST_MARKETPLACE_SHIFT_{name.upper()}"
+        dict_key = int(sha512(base_key.encode()).hexdigest()[:7], 16)
+        setattr(c, base_key, dict_key)
+        opts.append((dict_key, item))
+        dictionary[name] = (dict_key, item)
+c.ARTIST_MARKETPLACE_SHIFTS_OPTS = opts
+c.ARTIST_MARKETPLACE_SHIFTS = dictionary
