@@ -65,6 +65,7 @@ def datetime_filter(dt, fmt='%-I:%M%p %Z on %A, %b %-e'):
     return '' if not dt else ' '.join(dt.strftime(fmt).split()).replace('AM', 'am').replace('PM', 'pm')
 
 
+@JinjaEnv.jinja_export(name='datetime_local')
 @JinjaEnv.jinja_filter(name='datetime_local')
 def datetime_local_filter(dt, fmt='%-I:%M%p %Z on %A, %b %-e', append_ord=False):
     if not dt:
