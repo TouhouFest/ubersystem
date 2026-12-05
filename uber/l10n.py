@@ -54,7 +54,13 @@ class L10n:
         return cls.__translations[locale]
 
 
-class StrLazy:
+class Lazy:
+    '''
+    Parent class of all lazy proxies.
+    '''
+
+
+class StrLazy(Lazy):
     '''
     Parent class of string-coercing lazy proxies.
     '''
@@ -87,7 +93,7 @@ class FormatLazy(StrLazy):
         return self.__template.format(*self.__args)
 
 
-class MarkupLazy:
+class MarkupLazy(Lazy):
     '''
     Expose raw text as Markup lazily.
     '''
