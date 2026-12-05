@@ -7,7 +7,7 @@ from uber.l10n import FluentLazy
 
 
 ArtistMarketplaceForm.field_validation.required_fields = {
-    'name': "Please enter your business or fandom name.",
+    'name': FluentLazy('artist-marketplace-name-validator'),
     'email_address': ("Please enter an email address.", 'copy_email', lambda x: not x.data),
     'selling_nsfw': FluentLazy('artist-marketplace-selling-nsfw-validator'),
     'categories': FluentLazy('artist-marketplace-categories-validator'),

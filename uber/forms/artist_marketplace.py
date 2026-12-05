@@ -15,10 +15,15 @@ __all__ = [
 
 
 class ArtistMarketplaceForm(MagForm):
-    name = StringField('Business Name')
-    display_name = StringField('Display Name', description="The name to display for your table, if different from your business name.")
+    name = StringField(
+        'Business Name',
+        description=FluentLazy('artist-marketplace-name-description')
+    )
+    display_name = StringField(
+        description=FluentLazy('artist-marketplace-display-name-description')
+    )
     email_address = EmailField('Email Address', render_kw={'placeholder': 'test@example.com'})
-    website = StringField('Gallery Link')
+    website = StringField()
     tax_number = StringField(
         c.ARTIST_MARKETPLACE_TAX_LABEL,
         None if c.ARTIST_MARKETPLACE_TAX_REQUIRED else [Optional()],
