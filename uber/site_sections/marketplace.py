@@ -101,7 +101,8 @@ class Root:
                     f'{c.ARTIST_MARKETPLACE_NAME} Application Updated',
                     render('emails/marketplace/appchange_notification.html', {
                         'app': app, 'old_app': old_app,
-                        'artist_marketplace_name': c.ARTIST_MARKETPLACE_NAME
+                        'artist_marketplace_name': c.ARTIST_MARKETPLACE_NAME,
+                        'tax_label': c.ARTIST_MARKETPLACE_TAX_LABEL
                     }, encoding=None), 'html',
                     model=app.to_dict('id'))
             raise HTTPRedirect('edit?id={}&message={}', app.id,
