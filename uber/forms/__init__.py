@@ -204,7 +204,9 @@ class CustomValidation:
                     message, other_field, condition)
                 self.validations[field_name].move_to_end(f'required_if_{other_field}', last=False)
             else:
-                if self.form and isinstance(getattr(self.form, field_name).field_class, BooleanField):
+                if self.form and getattr(self.form, field_name).field_class in {
+                    BooleanField, SelectBooleanField
+                }:
                     self.validations[field_name]['required'] = validators.InputRequired(message_or_tuple)
                 else:
                     self.validations[field_name]['required'] = validators.DataRequired(message_or_tuple)
