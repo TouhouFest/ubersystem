@@ -19,11 +19,23 @@ class ArtistMarketplaceForm(MagForm):
     display_name = StringField('Display Name', description="The name to display for your table, if different from your business name.")
     email_address = EmailField('Email Address', render_kw={'placeholder': 'test@example.com'})
     website = StringField('Gallery Link')
-    tax_number = StringField('Illinois Business Tax Number',
-                             description="""
-                             If you have an Illinois Business license please provide the number here. Note that this 
-                             number is in the format 1234-5678; it is not your Federal Tax ID or any other Tax ID number 
-                             you may have.""", render_kw={'pattern': "[0-9]{4}-[0-9]{4}", 'title': "1234-5678"})
+    tax_number = StringField(
+        c.ARTIST_MARKETPLACE_TAX_LABEL,
+        None if c.ARTIST_MARKETPLACE_TAX_REQUIRED else [Optional()],
+        description=FormatLazy('{} {}', FluentLazy(
+            'artist-marketplace-tax-number-description',
+            {'tax-label': c.ARTIST_MARKETPLACE_TAX_LABEL}
+        ), (
+            '' if c.ARTIST_MARKETPLACE_TAX_REQUIRED
+            else FluentLazy(
+                'artist-marketplace-tax-number-description-optional'
+            )
+        )),
+        render_kw={
+            'pattern': c.ARTIST_MARKETPLACE_TAX_PATTERN,
+            'placeholder': c.ARTIST_MARKETPLACE_TAX_EXAMPLE
+        }
+    )
     # Doujin tables extension
     table_number = StringField(
         description=FluentLazy('artist-marketplace-late-field-description')

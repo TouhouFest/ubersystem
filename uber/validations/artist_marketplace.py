@@ -9,7 +9,6 @@ from uber.l10n import FluentLazy
 ArtistMarketplaceForm.field_validation.required_fields = {
     'name': "Please enter your business or fandom name.",
     'email_address': ("Please enter an email address.", 'copy_email', lambda x: not x.data),
-    'tax_number': "Please enter your Illinois Business Tax number.",
     'selling_nsfw': FluentLazy('artist-marketplace-selling-nsfw-validator'),
     'categories': FluentLazy('artist-marketplace-categories-validator'),
     'categories_text': (
@@ -26,9 +25,20 @@ ArtistMarketplaceForm.field_validation.required_fields = {
     'terms_accepted': "You must agree to the Artist Marketplace rules to continue.",
 }
 
+if c.ARTIST_MARKETPLACE_TAX_REQUIRED:
+    ArtistMarketplaceForm.field_validation.required_fields['tax_number'] = \
+        FluentLazy('artist-marketplace-tax-number-validator', {
+            'tax-label': c.ARTIST_MARKETPLACE_TAX_LABEL
+        })
+
 ArtistMarketplaceForm.field_validation.validations['email_address']['optional'] = validators.Optional()
-ArtistMarketplaceForm.field_validation.validations['tax_number']['pattern_match'] = validators.Regexp(
-    "^[0-9-]*$", message="Please use only numbers and hyphens for your IBT number.")
+ArtistMarketplaceForm.field_validation.validations['tax_number']['pattern_match'] = \
+    validators.Regexp(
+        c.ARTIST_MARKETPLACE_TAX_PATTERN,
+        message=FluentLazy('artist-marketplace-tax-number-validator', {
+            'tax-label': c.ARTIST_MARKETPLACE_TAX_LABEL
+        })
+    )
 
 
 AdminArtistMarketplaceFields.field_validation.required_fields['attendee_id'] = \
