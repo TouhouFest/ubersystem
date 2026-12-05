@@ -398,38 +398,43 @@ class ArtistMarketplaceEmailFixture(AutomatedEmailFixture):
 
 if c.MARKETPLACE_REG_START:
     ArtistMarketplaceEmailFixture(
-        '{EVENT_NAME} Artist Marketplace Application Confirmation',
+        f'{c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} Application Confirmation',
         'marketplace/application.html',
         lambda a: a.status == c.PENDING,
         ident='marketplace_confirm')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been accepted',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been accepted',
         'marketplace/approved.html',
         lambda a: a.status == c.ACCEPTED,
         ident='marketplace_approved')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been waitlisted',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been waitlisted',
         'marketplace/waitlisted.txt',
         lambda a: a.status == c.WAITLISTED,
         ident='marketplace_waitlisted')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been declined',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been declined',
         'marketplace/declined.txt',
         lambda a: a.status == c.DECLINED,
         ident='marketplace_declined')
 
     ArtistMarketplaceEmailFixture(
-        'Reminder to pay for your {EVENT_NAME} Artist Marketplace application',
+        f'Reminder to pay for your {c.EVENT_NAME} ' +
+        f'{c.ARTIST_MARKETPLACE_NAME} application',
         'marketplace/payment_reminder.txt',
         lambda a: a.status == c.ACCEPTED and a.amount_unpaid,
         when=days_before(14, c.MARKETPLACE_PAYMENT_DUE),
         ident='marketplace_payment_reminder')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace payment has been received',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} payment has been ' +
+        'received',
         'marketplace/payment_confirmation.txt',
         lambda a: a.status == c.ACCEPTED and a.amount_paid,
         ident='marketplace_payment_received'
@@ -692,7 +697,7 @@ if c.VOLUNTEER_CHECKLIST_OPEN:
         when=after(c.VOLUNTEER_CHECKLIST_OPEN),
         allow_at_the_con=True,
         ident='volunteer_checklist_completion_request')
-    
+
     StopsEmailFixture(
         'Still want to volunteer at {EVENT_NAME} ({EVENT_DATE})?',
         'shifts/volunteer_check.txt',
@@ -913,7 +918,7 @@ if c.HOTEL_LOTTERY_STAFF_START or c.HOTEL_LOTTERY_FORM_START:
             days_before(7, a.guarantee_deadline)() and not a.parent_application,
         ident='hotel_lottery_guarantee_reminder'
     )
-    
+
     HotelLotteryEmailFixture(
         f'{c.EVENT_NAME_AND_YEAR} Hotel Lottery Award Cancelled',
         'hotel/cancel_notification.html',
@@ -1075,7 +1080,7 @@ if c.INDIE_RETRO_START:
         'indie_retro/judge_welcome.html',
         lambda judge: judge.single_showcase == c.INDIE_RETRO,
         ident='retro_judge_welcome')
-    
+
     RetroGuestEmailFixture(
         '{EVENT_NAME} Indie Retro Checklist',
         'indie_arcade/checklist_open.txt',
@@ -1111,7 +1116,7 @@ if c.INDIE_ARCADE_START:
         'indie_arcade/game_submitted.txt',
         lambda game: game.submitted and game.showcase_type == c.INDIE_ARCADE,
         ident='ia_game_submitted')
-    
+
     IAEmailFixture(
         IndieJudge,
         'Welcome as an Indie Arcade Judge!',
@@ -1146,7 +1151,7 @@ if c.INDIE_ARCADE_START:
         'indie_arcade/game_waitlisted.txt',
         lambda game: game.status == c.WAITLISTED and game.showcase_type == c.INDIE_ARCADE,
         ident='ia_game_waitlisted')
-    
+
     IAGuestEmailFixture(
         '{EVENT_NAME} Indie Arcade Checklist',
         'indie_arcade/checklist_open.txt',

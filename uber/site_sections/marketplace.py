@@ -45,12 +45,13 @@ class Root:
                     params[field] = group_data
 
         app = ArtistMarketplaceApplication(attendee_id=attendee.id)
-        forms_list = ["ArtistMarketplaceForm"]
-        forms = load_forms(params, app, forms_list)
+        form, = load_forms(params, app, [
+            "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+            "ArtistMarketplaceForm"
+        ]).values()
 
         if cherrypy.request.method == 'POST':
-            for form in forms.values():
-                form.populate_obj(app)
+            form.populate_obj(app)
             if c.AFTER_MARKETPLACE_WAITLIST:
                 app.status = c.WAITLISTED
             if params.get('copy_email'):
@@ -62,7 +63,7 @@ class Root:
         return {
             'message': message,
             'app': app,
-            'forms': forms,
+            'form': form,
             'attendee': attendee,
             'attendee_id': attendee_id,
             'homepage_account': session.current_attendee_account(),
@@ -78,16 +79,17 @@ class Root:
             }
         else:
             app = session.artist_marketplace_application(id)
-            forms_list = ["ArtistMarketplaceForm"]
-            forms = load_forms(params, app, forms_list)
+            form, = load_forms(params, app, [
+                "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+                "ArtistMarketplaceForm"
+            ]).values()
 
         if cherrypy.request.method == 'POST':
             old_app = {}
             old_app['name'] = app.name
             old_app['display_name'] = app.display_name
 
-            for form in forms.values():
-                form.populate_obj(app)
+            form.populate_obj(app)
             session.add(app)
             session.commit()
             session.refresh(app)
@@ -96,9 +98,12 @@ class Root:
                 send_email.delay(
                     c.ARTIST_MARKETPLACE_EMAIL,
                     c.ARTIST_MARKETPLACE_EMAIL,
-                    'Marketplace Application Updated',
-                    render('emails/marketplace/appchange_notification.html',
-                            {'app': app, 'old_app': old_app}, encoding=None), 'html',
+                    f'{c.ARTIST_MARKETPLACE_NAME} Application Updated',
+                    render('emails/marketplace/appchange_notification.html', {
+                        'app': app, 'old_app': old_app,
+                        'artist_marketplace_name': c.ARTIST_MARKETPLACE_NAME,
+                        'tax_label': c.ARTIST_MARKETPLACE_TAX_LABEL
+                    }, encoding=None), 'html',
                     model=app.to_dict('id'))
             raise HTTPRedirect('edit?id={}&message={}', app.id,
                                 'Your application has successfully been updated.')
@@ -106,10 +111,11 @@ class Root:
         return {
             'message': message,
             'app': app,
-            'forms': forms,
+            'form': form,
             'homepage_account': session.current_attendee_account(),
+            'locked_fields': form.get_non_admin_locked_fields(app)
         }
-    
+
     @ajax
     @requires_account(ArtistMarketplaceApplication)
     def validate_marketplace_app(self, session, form_list=[], **params):
@@ -119,7 +125,10 @@ class Root:
             app = session.artist_marketplace_application(params.get('id'))
 
         if not form_list:
-            form_list = ["ArtistMarketplaceForm"]
+            form_list = [
+                "DoujinTablesForm" if c.ARTIST_MARKETPLACE_SHIFTS_ENABLED else
+                "ArtistMarketplaceForm"
+             ]
         elif isinstance(form_list, str):
             form_list = [form_list]
         forms = load_forms(params, app, form_list)
@@ -212,7 +221,7 @@ class Root:
             session.add(receipt_item)
             session.commit()
             session.refresh(receipt)
-        
+
         charge = TransactionRequest(receipt, app.email_address,
                                     "Artist Marketplace Application Payment", amount=app.amount_unpaid * 100)
         incomplete_txn = receipt.get_last_incomplete_txn()
@@ -239,7 +248,7 @@ class Root:
 
             if message:
                 return {'error': message}
-            
+
             stripe_intent = charge.intent
 
         if stripe_intent == charge.intent:
