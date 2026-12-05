@@ -1,12 +1,12 @@
 {% extends "./preregistration/preregbase.html" %}
-{% set title_text = "Marketplace Application Received" %}
+{% set title_text = c.ARTIST_MARKETPLACE_NAME ~ " Application Received" %}
 
 {% block content %}
 <div class="card card-body">
   <h2>{% if c.AFTER_MARKETPLACE_WAITLIST %}You've been added to our waitlist!
-    {% else %}Thanks for applying for the Artist Marketplace!{% endif %}</h2>
+    {% else %}Thanks for applying for the {{ c.ARTIST_MARKETPLACE_NAME }}!{% endif %}</h2>
 
-  <p>We've received your application for the {{ c.EVENT_NAME }} Artist Marketplace. Thanks for applying!</p>
+  <p>We've received your application for the {{ c.EVENT_NAME }} {{ c.ARTIST_MARKETPLACE_NAME }}. Thanks for applying!</p>
 
   {% if c.AFTER_MARKETPLACE_WAITLIST %}
   <p>You've been added to our waitlist, and we'll let you know if a spot opens up for you.</p>
@@ -20,7 +20,7 @@
 
   <p>
     Once your application has been reviewed, you will receive an email letting you know of your application's
-    status. If your application is approved, you will also receive a link to pay for your marketplace spot.
+    status. If your application is approved, you will also receive a link to pay for your {{ c.ARTIST_MARKETPLACE_NAME }} spot.
   </p>
 
   <p>If you have any questions, please email us at {{ c.ARTIST_MARKETPLACE_EMAIL|email_only|email_to_link }}.</p>
