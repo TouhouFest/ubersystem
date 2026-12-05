@@ -1,11 +1,12 @@
 from fluent.runtime import FluentLocalization, FluentResourceLoader
 from itertools import chain
+from markupsafe import Markup
 from os import listdir
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from uber.config import c
 
-__all__ = ['L10n']
+__all__ = ['FluentGettext', 'FluentLazy', 'FormatLazy', 'L10n', 'MarkupLazy']
 
 
 class FluentGettext:
@@ -51,3 +52,47 @@ class L10n:
     @classmethod
     def translation(cls, locale: str) -> FluentLocalization:
         return cls.__translations[locale]
+
+
+class StrLazy:
+    '''
+    Parent class of string-coercing lazy proxies.
+    '''
+
+
+class FluentLazy(StrLazy):
+    '''
+    Wrapper providing lazy lookups for Project Fluent translations.
+    '''
+    def __init__(self, key: str, args: dict | None = None) -> None:
+        self.__key = key
+        self.__args = args
+
+    def __str__(self) -> str:
+        return L10n.translation(c.DEFAULT_LOCALE).format_value(self.__key, {
+            key: str(value) if isinstance(value, StrLazy) else value
+            for key, value in self.__args.items()
+        } if self.__args else self.__args)
+
+
+class FormatLazy(StrLazy):
+    '''
+    Format a string lazily.
+    '''
+    def __init__(self, template: str, *args: Any):
+        self.__template = template
+        self.__args = args
+
+    def __str__(self) -> str:
+        return self.__template.format(*self.__args)
+
+
+class MarkupLazy:
+    '''
+    Expose raw text as Markup lazily.
+    '''
+    def __init__(self, msg: Any) -> None:
+        self.__msg = msg
+
+    def __html__(self) -> Markup:
+        return Markup(self.__msg)
