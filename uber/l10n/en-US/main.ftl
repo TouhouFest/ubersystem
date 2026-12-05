@@ -1,5 +1,22 @@
 # Artist Marketplace
 
+## Application
+artist-marketplace-app = { $artist-marketplace-name } Application
+artist-marketplace-app-with-event = { $event-name } { $artist-marketplace-name } Application
+artist-marketplace-app-welcome = Welcome to the application for the { $event-name-and-year } { $artist-marketplace-name }!
+artist-marketplace-app-after-deadline = Unfortunately, the deadline for { $artist-marketplace-name } applications has passed and we are no longer accepting applications.
+artist-marketplace-app-after-deadline-admin = { $artist-marketplace-name } applications have closed, but because you are a logged in admin you can submit a new application using this form.
+artist-marketplace-app-after-waitlist = The deadline for { $artist-marketplace-name } applications has passed. You may still submit an application to be put on our waiting list. Applications will close completely on { $deadline }.
+artist-marketplace-app-deadline = { $artist-marketplace-name } applications are due by { $waitlist }.
+artist-marketplace-app-received-title = { $artist-marketplace-name } Application Received
+artist-marketplace-app-received-header = Thanks for applying for the { $artist-marketplace-name }!
+artist-marketplace-app-received-thanks = We've received your application for the { $event-name } { $artist-marketplace-name }. Thanks for applying!
+artist-marketplace-app-change = You may change your application until you receive an acceptance or denial notice. After your acceptance, you will be able to go back to your application and edit seating requests, accesssibility requests, and your { $tax-label } until { $until-event ->
+     [1] the start of { $event-name }
+     *[other] { $prereg-takedown }
+}.
+artist-marketplace-app-received-review = Once your application has been reviewed, you will receive an email letting you know of your application's status. If your application is approved, you will also receive a link to pay for your { $artist-marketplace-name } spot.
+
 ## Fields
 artist-marketplace-categories-validator = Please select at least one category your goods fall under.
 artist-marketplace-categories-text-validator = Please describe what 'other' category your goods fall under.
