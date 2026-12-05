@@ -398,38 +398,43 @@ class ArtistMarketplaceEmailFixture(AutomatedEmailFixture):
 
 if c.MARKETPLACE_REG_START:
     ArtistMarketplaceEmailFixture(
-        '{EVENT_NAME} Artist Marketplace Application Confirmation',
+        f'{c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} Application Confirmation',
         'marketplace/application.html',
         lambda a: a.status == c.PENDING,
         ident='marketplace_confirm')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been accepted',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been accepted',
         'marketplace/approved.html',
         lambda a: a.status == c.ACCEPTED,
         ident='marketplace_approved')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been waitlisted',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been waitlisted',
         'marketplace/waitlisted.txt',
         lambda a: a.status == c.WAITLISTED,
         ident='marketplace_waitlisted')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace application has been declined',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} application has ' +
+        'been declined',
         'marketplace/declined.txt',
         lambda a: a.status == c.DECLINED,
         ident='marketplace_declined')
 
     ArtistMarketplaceEmailFixture(
-        'Reminder to pay for your {EVENT_NAME} Artist Marketplace application',
+        f'Reminder to pay for your {c.EVENT_NAME} ' +
+        f'{c.ARTIST_MARKETPLACE_NAME} application',
         'marketplace/payment_reminder.txt',
         lambda a: a.status == c.ACCEPTED and a.amount_unpaid,
         when=days_before(14, c.MARKETPLACE_PAYMENT_DUE),
         ident='marketplace_payment_reminder')
 
     ArtistMarketplaceEmailFixture(
-        'Your {EVENT_NAME} Artist Marketplace payment has been received',
+        f'Your {c.EVENT_NAME} {c.ARTIST_MARKETPLACE_NAME} payment has been ' +
+        'received',
         'marketplace/payment_confirmation.txt',
         lambda a: a.status == c.ACCEPTED and a.amount_paid,
         ident='marketplace_payment_received'

@@ -22,7 +22,11 @@ ArtistMarketplaceForm.field_validation.required_fields = {
     'no_ai_attestation': FluentLazy(
         'artist-marketplace-no-ai-attestation-validator'
     ),
-    'terms_accepted': "You must agree to the Artist Marketplace rules to continue.",
+    'terms_accepted': FluentLazy(
+        'artist-marketplace-terms-accepted-validator', {
+            'artist-marketplace-name': c.ARTIST_MARKETPLACE_NAME
+        }
+    )
 }
 
 if c.ARTIST_MARKETPLACE_TAX_REQUIRED:

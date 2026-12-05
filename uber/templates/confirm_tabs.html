@@ -98,7 +98,7 @@
     {% endif %}
     {% if c.AFTER_MARKETPLACE_REG_START and c.BEFORE_MARKETPLACE_DEADLINE and not attendee.marketplace_application and (attendee.has_badge or attendee.badge_status == c.UNAPPROVED_DEALER_STATUS) %}
     <a class="p-0" href="../marketplace/apply?attendee_id={{ attendee.id }}">
-      <button type="button" class="btn btn-outline-primary"><i class="fa fa-shopping-cart"></i> Apply for Marketplace</button>
+      <button type="button" class="btn btn-outline-primary"><i class="fa fa-shopping-cart"></i> Apply for {{ c.ARTIST_MARKETPLACE_NAME }}</button>
     </a>
     {% endif %}
     {% if 'hotel_lottery' not in c.PAGE_PATH and (c.HOTEL_LOTTERY_OPEN or c.STAFF_HOTEL_LOTTERY_OPEN and attendee.staff_hotel_lottery_eligible) and (not attendee.lottery_application or attendee.lottery_application.status not in [c.COMPLETE, c.PROCESSED, c.DISQUALIFIED] and not attendee.lottery_application.finalized) %}

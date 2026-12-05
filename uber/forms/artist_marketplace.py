@@ -57,11 +57,18 @@ class ArtistMarketplaceForm(MagForm):
     has_english_attestation = BooleanField()
     no_ai_attestation = BooleanField()
 
-    terms_accepted = BooleanField(
-        f'I have read the Artist Marketplace rules and understand the requirements, including the ${c.ARTIST_MARKETPLACE_FEE} fee for the marketplace.',
-        default=False)
+    terms_accepted = BooleanField(FluentLazy(
+        'artist-marketplace-terms-accepted-label', {
+            'artist-marketplace-name': c.ARTIST_MARKETPLACE_NAME,
+            'fee': c.ARTIST_MARKETPLACE_FEE
+        }
+    ), default=False)
 
-    copy_email = BooleanField('Use my registration email for my marketplace application email.', default=False)
+    copy_email = BooleanField(FluentLazy(
+        'artist-marketplace-copy-email-label', {
+            'artist-marketplace-name': c.ARTIST_MARKETPLACE_NAME
+        }
+    ), default=False)
 
     def get_non_admin_locked_fields(self, _: MagModel) -> set[str]:
         return {'table_number'}

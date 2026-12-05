@@ -98,9 +98,11 @@ class Root:
                 send_email.delay(
                     c.ARTIST_MARKETPLACE_EMAIL,
                     c.ARTIST_MARKETPLACE_EMAIL,
-                    'Marketplace Application Updated',
-                    render('emails/marketplace/appchange_notification.html',
-                            {'app': app, 'old_app': old_app}, encoding=None), 'html',
+                    f'{c.ARTIST_MARKETPLACE_NAME} Application Updated',
+                    render('emails/marketplace/appchange_notification.html', {
+                        'app': app, 'old_app': old_app,
+                        'artist_marketplace_name': c.ARTIST_MARKETPLACE_NAME
+                    }, encoding=None), 'html',
                     model=app.to_dict('id'))
             raise HTTPRedirect('edit?id={}&message={}', app.id,
                                 'Your application has successfully been updated.')
