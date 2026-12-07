@@ -2,16 +2,18 @@
 <head></head>
 <body>
 
-<p>You have successfully submitted an application for the {{ c.EVENT_NAME }} Artist Marketplace
+<p>You have successfully submitted an application for the {{ c.EVENT_NAME }} {{ c.ARTIST_MARKETPLACE_NAME }}
 this coming {{ event_dates() }}. Below is a copy of your application. You may
 <a href="{{ c.URL_BASE }}/marketplace/edit?id={{ app.id }}">update your application anytime here</a>.</p>
 
 <ul>
     <li><strong>Business Name</strong>: {{ app.name }}</li>
-    {% if app.display_name %}<li><strong>Display Name</strong>: {{ app.display_name }}</li>{% endif %}
+    {% if app.display_name %}<li><strong>{{ l10n('display-name') }}</strong>: {{ app.display_name }}</li>{% endif %}
     <li><strong>Email</strong>: {{ app.email_address }}</li>
-    {% if app.website %}<li><strong>Website</strong>: {{ app.website }}</li>{% endif %}
-    {% if app.tax_number %}<li><strong>Illinois Business Tax Number</strong>: {{ app.tax_number }}</li>{% endif %}
+    {% if app.website %}<li><strong>{{ l10n('website') }}</strong>: {{ app.website }}</li>{% endif %}
+    {% if app.tax_number %}<li><strong>{{ c.ARTIST_MARKETPLACE_TAX_LABEL }}</strong>: {{ app.tax_number }}</li>{% endif %}
+    <li><strong>{{ l10n('selling-nsfw') }}</strong>: {% if app.selling_nsfw %}Yes{% else %}No{% endif %}</li>
+    <li><strong>{{ l10n('description') }}</strong>: {{ app.description }}</li>
 </ul>
 
 <p>
@@ -20,14 +22,14 @@ this coming {{ event_dates() }}. Below is a copy of your application. You may
 
 <p>
     {% if c.AFTER_MARKETPLACE_WAITLIST %}
-        Because our Marketplace is currently full, your submission has been automatically placed on our waitlist.  We'll let
+        Because our {{ c.ARTIST_MARKETPLACE_NAME }} {% if c.ARTIST_MARKETPLACE_NAME_PLURAL %}are{% else %}is{% endif %} currently full, your submission has been automatically placed on our waitlist.  We'll let
         you know if your application is later accepted.
     {% else %}
         We will email you if your application is accepted, at which time you will be able to pay for your spot.
     {% endif %}
 </p>
 
-<p> You can always review the {{ c.EVENT_NAME }} Marketplace rules
+<p> You can always review the {{ c.EVENT_NAME }} {{ c.ARTIST_MARKETPLACE_NAME }} rules
 <a href="{{ c.ARTIST_MARKETPLACE_RULES_URL }}" target="_blank">here</a>.</p>
 
 </body>

@@ -27,7 +27,7 @@ class ArtistMarketplaceApplication(MagModel):
     display_name = Column(UnicodeText)
     email_address = Column(UnicodeText)
     website = Column(UnicodeText)
-    tax_number = Column(UnicodeText)
+    tax_number = Column(UnicodeText, nullable=True)
     terms_accepted = Column(Boolean, default=False)
     seating_requests = Column(UnicodeText)
     accessibility_requests = Column(UnicodeText)
@@ -45,6 +45,23 @@ class ArtistMarketplaceApplication(MagModel):
     admin_notes = Column(UnicodeText, admin_only=True)
     overridden_price = Column(Integer, nullable=True, admin_only=True)
 
+    # Doujin tables extension
+    table_number = Column(UnicodeText, nullable=True, admin_only=True)
+    selling_nsfw = Column(Boolean)
+    categories = Column(MultiChoice(c.ARTIST_MARKETPLACE_CATEGORIES_OPTS))
+    categories_text = Column(UnicodeText, nullable=True)
+    description = Column(UnicodeText)
+    shift_preference = Column(
+        MultiChoice(c.ARTIST_MARKETPLACE_SHIFTS_OPTS),
+        nullable=True
+    )
+    allocated_shift = Column(
+        Choice(c.ARTIST_MARKETPLACE_SHIFTS_OPTS), nullable=True,
+        admin_only=True
+    )
+    has_english_attestation = Column(Boolean)
+    no_ai_attestation = Column(Boolean)
+
     email_model_name = 'app'
 
     @presave_adjustment
@@ -55,7 +72,7 @@ class ArtistMarketplaceApplication(MagModel):
     @property
     def email(self):
         return self.email_address or self.attendee.email
-    
+
     @property
     def default_cost(self):
         return self.overridden_price or c.ARTIST_MARKETPLACE_FEE
@@ -87,7 +104,7 @@ class ArtistMarketplaceApplication(MagModel):
             return sum([item.amount for item in self.receipt_items if item.closed and (
                 not item.receipt_txn or not item.receipt_txn.refunded)])
         return 0
-    
+
     @property
     def incomplete_reason(self):
         if self.attendee.badge_status == c.UNAPPROVED_DEALER_STATUS:

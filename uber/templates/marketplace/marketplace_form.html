@@ -1,22 +1,62 @@
 {% import 'macros.html' as macros with context %}
 {% import 'forms/macros.html' as form_macros with context %}
-{% set artist_marketplace_form = artist_marketplace_form or forms['artist_marketplace_form'] %}
 
 {# BLOCK NAMES in this form:
+    ranking_js
     x_data
     attendee_app_info (admin-only)
     status_cost (admin-only)
     name
     email
     website_tax
+    categories
+    description
+    shift_preference
     seating_accessibility
+    table_number_allocated_shift
     terms
 
 Use these to add or rearrange fields. Remember to use {{ super() }} to print the original fields as-is.
 #}
 
+{% block ranking_js %}
+{% if not read_only %}
+{{ "deps/Sortable.js"|serve_static_content }}
+{{ "deps/SortableExt.js"|serve_static_content }}
+
+<style>
+    .sortable-ghost {
+        opacity: 0.6;
+    }
+    .chosen {
+        opacity: 1;
+    }
+    input[type=date]:invalid {
+        background-color: hsl(0, 100%, 97%);
+        border-color: #d00;
+    }
+    .placeholder-deselect-opt::after, .placeholder-select-opt::after {
+        content: "Drag an item here.";
+        opacity: 0.33;
+        font-style: italic;
+        display: "block";
+        vertical-align: middle;
+        text-align: center;
+    }
+    .placeholder-deselect-opt::after {
+        content: "Drag an item here to deselect it.";
+    }
+    .placeholder-select-opt::after {
+        content: "Drag an item here to select it.";
+    }
+</style>
+{% endif %}
+{% endblock %}
+
 <div x-data="{ {% block x_data %}
-copy_email: {{ artist_marketplace_form.copy_email.data|tojson }},
+copy_email: {{ form.copy_email.data|tojson }},
+categories: {{ form.categories.data|map('string')|list }},
+get otherCategory() { return this.categories.includes('{{ c.OTHER }}') },
 {% endblock %} }">
 
 <div class="row g-3 mb-3">{% block attendee_app_info %}{% endblock %}</div>
@@ -25,42 +65,80 @@ copy_email: {{ artist_marketplace_form.copy_email.data|tojson }},
 
 <div class="row g-3 mb-3">
 {% block names %}
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.name, readonly=read_only) }}</div>
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.display_name, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.name, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.display_name, readonly=read_only) }}</div>
 {% endblock %}
 </div>
 
 <div class="row g-3 mb-3">
 {% block email %}
 <div class="col-sm">
-    {% call form_macros.input(artist_marketplace_form.email_address, readonly=read_only, required_if="!copy_email", **{':disabled':'copy_email'}) %}
+    {% call form_macros.input(form.email_address, readonly=read_only, required_if="!copy_email", **{':disabled':'copy_email'}) %}
     {% if app.is_new %}
-    {{ form_macros.input(artist_marketplace_form.copy_email, alpine_model="copy_email") }}
+    {{ form_macros.input(form.copy_email, alpine_model="copy_email") }}
     {% endif %}
     {% endcall %}
 </div>
 {% endblock %}
+<div class="col-sm">{{ form_macros.input(form.selling_nsfw, readonly=read_only) }}</div>
 </div>
 
 <div class="row g-3 mb-3">
 {% block website_tax %}
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.website, readonly=read_only) }}</div>
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.tax_number, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.website, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.tax_number, readonly=read_only) }}</div>
 {% endblock %}
 </div>
+
+{% block categories %}
+<div class="row g-3 mb-3">
+    <div class="col-sm">
+        {% call form_macros.input(form.categories, alpine_model="categories") %}
+        <span x-show="otherCategory">{{ form_macros.input(form.categories_text, required_if="otherCategory") }}</span>
+        {% endcall %}
+    </div>
+</div>
+{% endblock %}
+
+{% block description %}
+<div class="row g-3 mb-3">
+    <div class="col-sm">{{ form_macros.input(form.description, readonly=read_only) }}</div>
+</div>
+{% endblock %}
+
+{% block shift_preference %}
+{% if form.shift_preference %}
+<div class="row g-3 mb-3">
+    <div class="col-sm">{{ form_macros.input(form.shift_preference, readonly=read_only) }}</div>
+</div>
+{% endif %}
+{% endblock %}
 
 <div class="row g-3 mb-3">
 {% block seating_accessibility %}
 {% if app.status == c.ACCEPTED or admin_area %}
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.seating_requests, readonly=read_only) }}</div>
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.accessibility_requests, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.seating_requests, readonly=read_only) }}</div>
+<div class="col-sm">{{ form_macros.input(form.accessibility_requests, readonly=read_only) }}</div>
 {% endif %}
 {% endblock %}
 </div>
 
+{% block table_number_allocated_shift %}
+{% if app.status == c.ACCEPTED or admin_area %}
+<div class="row g-3 mb-3">
+    <div class="col-sm">{{ form_macros.input(form.table_number) }}</div>
+    <div class="col-sm">{{ form_macros.input(form.allocated_shift) }}</div>
+</div>
+{% endif %}
+{% endblock %}
+
 <div class="row g-3 mb-3">
 {% block terms %}
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.terms_accepted, readonly=not app.is_new and not admin_area) }}</div>
+<div class="col-sm">
+    {{ form_macros.input(form.has_english_attestation, readonly=not app.is_new and not admin_area) }}
+    {{ form_macros.input(form.no_ai_attestation, readonly=not app.is_new and not admin_area) }}
+    {{ form_macros.input(form.terms_accepted, readonly=not app.is_new and not admin_area) }}
+</div>
 {% endblock %}
 </div>
 
