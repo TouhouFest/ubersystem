@@ -1,0 +1,6 @@
+{{ app.attendee.first_name }},
+Thanks so much for applying for the {{ c.ARTIST_MARKETPLACE_NAME }} for {{ c.EVENT_NAME_AND_YEAR }}! Regrettably, we've had an incredible number of circles sign up
+for our market this year and we've found ourselves with a lengthy waitlist. Though we expect cancelations, we do call on artists in the order our lottery was
+drawn to ensure every seat is filled. Rather than keep everyone waiting, artists after our 20th lotteried waitlist spot are declined.
+
+{{ email_signature }}

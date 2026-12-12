@@ -1,0 +1,7 @@
+{{ app.attendee.first_name }},
+
+Your payment of {{ (app.amount_paid / 100)|format_currency }} for your {{ c.EVENT_NAME }} {{ c.ARTIST_MARKETPLACE_NAME }} application "{{ app.name }}" has been received!
+
+As a reminder, make sure you have read the {{ c.EVENT_NAME }} {{ c.ARTIST_MARKETPLACE_NAME }} rules here: {{ c.ARTIST_MARKETPLACE_RULES_URL }}
+
+{{ email_signature }}
