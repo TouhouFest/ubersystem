@@ -23,7 +23,7 @@
 {% endblock %}
 
 {% block status_cost %}
-<div class="col-sm">{{ form_macros.input(artist_marketplace_form.status) }}</div>
+<div class="col-sm">{{ form_macros.input(form.status) }}</div>
 <div class="col-sm">
     <div class="form-text">Paid?</div>
     {% if app.status != c.ACCEPTED %}N/A (Application status {{ app.status_label }})
@@ -31,11 +31,11 @@
     {% endif %}
 </div>
 <div class="col-sm">
-    {{ form_macros.input(artist_marketplace_form.overridden_price, admin_text="Set a custom fee above or leave blank to charge the default fee. The fee cannot be changed after accepting the application.") }}
+    {{ form_macros.input(form.overridden_price, admin_text="Set a custom fee above or leave blank to charge the default fee. The fee cannot be changed after accepting the application.") }}
 </div>
 {% endblock %}
 
 {% block terms %}
 {{ super() }}
-<div class="col-12 col-sm-6">{{ form_macros.input(artist_marketplace_form.admin_notes) }}</div>
+<div class="col-12 col-sm-6">{{ form_macros.input(form.admin_notes) }}</div>
 {% endblock %}
